@@ -1,6 +1,6 @@
 import type { Role } from "./auth";
 import type { Row, ScreenConfig } from "./list/types";
-import { availableTransitions, nextQualityStatus, nextVoiceSteps, type ApprovalStatus, type QualityStatus } from "./workflow";
+import { availableTransitions, nextQualityStatus, qualityActors, nextVoiceSteps, type ApprovalStatus, type QualityStatus } from "./workflow";
 
 export type TransitionButton = { to: string; label: string; tone: "primary" | "danger" | "line" };
 
@@ -15,8 +15,7 @@ export function detailTransitions(config: ScreenConfig, row: Row, role: Role): T
   }
   if (config.approval === "quality") {
     const next = nextQualityStatus(row.status as QualityStatus);
-    const allowed = next === "등록완료" ? ["ADMIN", "PM", "SAFETY"] : next === "수검자검수" ? ["PARTNER", "ADMIN"] : ["ADMIN", "SAFETY"];
-    return next && allowed.includes(role) ? [{ to: next, label: `${next} 처리`, tone: "primary" }] : [];
+    return next && qualityActors(next).includes(role) ? [{ to: next, label: `${next} 처리`, tone: "primary" }] : [];
   }
   if (config.approval === "voice") {
     return nextVoiceSteps({ state: String(row.state ?? ""), actionStatus: String(row.actionStatus ?? "") }, role).map((to) => ({ to, label: `${to} 처리`, tone: "primary" }));

@@ -37,6 +37,13 @@ const QUALITY_ORDER: QualityStatus[] = ["임시저장", "등록완료", "수검�
 export function canQualityAdvance(from: QualityStatus, to: QualityStatus): boolean {
   return QUALITY_ORDER.indexOf(to) === QUALITY_ORDER.indexOf(from) + 1;
 }
+/** 품질평가 각 단계로 넘길 수 있는 역할 */
+export function qualityActors(to: QualityStatus): Role[] {
+  if (to === "등록완료") return ["ADMIN", "PM", "SAFETY"];
+  if (to === "수검자검수") return ["PARTNER", "ADMIN"];
+  if (to === "확인자검수") return ["ADMIN", "SAFETY"];
+  return [];
+}
 export function nextQualityStatus(from: QualityStatus): QualityStatus | null {
   return QUALITY_ORDER[QUALITY_ORDER.indexOf(from) + 1] ?? null;
 }

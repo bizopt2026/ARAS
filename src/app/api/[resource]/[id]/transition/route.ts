@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { canTransition, nextQualityStatus, nextVoiceSteps, type ApprovalStatus, type QualityStatus } from "@/lib/workflow";
+import { canTransition, nextQualityStatus, qualityActors, nextVoiceSteps, type ApprovalStatus, type QualityStatus } from "@/lib/workflow";
 import { delegate } from "@/server/resources";
 import { err, resolve } from "@/server/api";
 import { fmtDateTime } from "@/lib/format";
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest, { params }: P) {
   if (resource === "qualityEvaluation") {
     const next = nextQualityStatus(doc.status as QualityStatus);
     if (!next || next !== to) return err(`${doc.status} → ${to} 로 바꿀 수 없습니다. (다음 단계: ${next ?? "없음"})`, 409);
+    if (!qualityActors(next).includes(r.ctx.role)) return err(`'${next}' 처리 권한이 없습니다.`, 403);
     const data: Record<string, unknown> = { status: to };
     if (to === "수검자검수") data.inspecteeConfirmedAt = now;
     if (to === "확인자검수") data.confirmerConfirmedAt = now;

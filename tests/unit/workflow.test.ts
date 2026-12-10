@@ -43,3 +43,14 @@ describe("안전신문고 상태", () => {
     expect(nextVoiceSteps({ state: "접수", actionStatus: "확인" }, "ADMIN")).toEqual([]);
   });
 });
+
+import { qualityActors } from "@/lib/workflow";
+describe("품질평가 단계별 처리 역할", () => {
+  it("등록완료는 점검자 측, 수검자검수는 파트너사, 확인자검수는 확인자(관리자·안전보건실)", () => {
+    expect(qualityActors("등록완료")).toContain("PM");
+    expect(qualityActors("수검자검수")).toContain("PARTNER");
+    expect(qualityActors("수검자검수")).not.toContain("PM");
+    expect(qualityActors("확인자검수")).toEqual(expect.arrayContaining(["ADMIN", "SAFETY"]));
+    expect(qualityActors("확인자검수")).not.toContain("PARTNER");
+  });
+});

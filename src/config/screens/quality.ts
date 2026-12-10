@@ -1,0 +1,72 @@
+import type { ScreenConfig } from "@/lib/list/types";
+import { CODES } from "../codes";
+
+export const qualitySubjectScreen: ScreenConfig = {
+  menuCode: "W05S06",
+  title: "품질평가대상조회",
+  resource: "qualitySubject",
+  readOnly: true,
+  filters: [
+    { key: "projectCode", label: "프로젝트코드", type: "text" },
+    { key: "projectName", label: "프로젝트명", type: "text" },
+    { key: "partnerName", label: "파트너사명", type: "text" },
+    { key: "contractNo", label: "계약번호", type: "text" },
+    { key: "contractName", label: "계약명", type: "text" },
+    { key: "bizNo", label: "사업자등록번호", type: "text" },
+  ],
+  columns: [
+    { key: "projectCode", header: "프로젝트코드", sortable: true },
+    { key: "projectName", header: "프로젝트명", sortable: true, align: "left" },
+    { key: "partnerName", header: "파트너사명", sortable: true },
+    { key: "bizNo", header: "사업자등록번호", sortable: true },
+    { key: "contractNo", header: "계약번호", sortable: true },
+    { key: "contractName", header: "계약명", sortable: true, align: "left" },
+  ],
+  actions: ["excel"],
+  checkable: false,
+  defaultSort: "projectCode,asc",
+};
+
+export const qualityHistoryScreen: ScreenConfig = {
+  menuCode: "W05S10",
+  title: "품질평가/이력 관리",
+  formTitle: "수행품질평가 시행",
+  resource: "qualityEvaluation",
+  approval: "quality",
+  filters: [
+    { key: "partnerName", label: "파트너사명", type: "text" },
+    { key: "projectCode", label: "프로젝트코드", type: "text" },
+    { key: "projectName", label: "프로젝트명", type: "text" },
+    { key: "inspector", label: "점검자", type: "text" },
+    { key: "inspectee", label: "수검자", type: "text" },
+    { key: "confirmer", label: "확인자", type: "text" },
+    { key: "status", label: "상태", type: "select", options: CODES.QUALITY_STATUS },
+    { key: "inspectedAt", label: "점검일시", type: "dateRange" },
+  ],
+  columns: [
+    { key: "partnerName", header: "파트너사명", sortable: true },
+    { key: "projectCode", header: "프로젝트코드", sortable: true },
+    { key: "projectName", header: "프로젝트명", sortable: true, link: true, align: "left" },
+    { key: "field", header: "평가분야", sortable: true },
+    { key: "inspector", header: "점검자", sortable: true },
+    { key: "inspectedAt", header: "점검일시", format: "datetime", sortable: true },
+    { key: "inspectee", header: "수검자", sortable: true },
+    { key: "inspecteeConfirmedAt", header: "수검자 확인일시", format: "datetime", sortable: true },
+    { key: "confirmer", header: "확인자", sortable: true },
+    { key: "confirmerConfirmedAt", header: "확인자 확인일시", format: "datetime", sortable: true },
+    { key: "status", header: "상태", sortable: true },
+  ],
+  actions: ["add", "delete", "excel"],
+  labels: { add: "수행품질평가 시행", delete: "수행품질평가 삭제" },
+  checkable: true,
+  defaultSort: "inspectedAt,desc",
+  submitMode: "save",
+  formFields: [
+    { key: "projectId", label: "프로젝트명", type: "project", required: true },
+    { key: "partnerId", label: "파트너사명", type: "partner", required: true },
+    { key: "field", label: "평가분야", type: "select", options: CODES.QUALITY_FIELD, required: true },
+    { key: "inspectee", label: "수검자", type: "text", required: true },
+    { key: "confirmer", label: "확인자", type: "text", required: true },
+    { key: "file", label: "평가표", type: "file" },
+  ],
+};
