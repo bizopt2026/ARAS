@@ -10,3 +10,5 @@ uploads/
 test-results/
 playwright-report/
 .superpowers/
+tests/fixtures/*.png
+tests/fixtures/*.pdf

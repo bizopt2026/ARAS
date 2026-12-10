@@ -354,7 +354,7 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
         )}
 
         {errors.length > 0 && (
-          <ul role="alert" className="mt-4 list-disc rounded bg-red-50 py-2 pr-3 pl-7 text-[13px] text-red-700">
+          <ul role="alert" data-testid="form-errors" className="mt-4 list-disc rounded bg-red-50 py-2 pr-3 pl-7 text-[13px] text-red-700">
             {errors.map((e) => (
               <li key={e}>{e}</li>
             ))}
