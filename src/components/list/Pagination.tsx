@@ -29,13 +29,15 @@ export default function Pagination({ page, size, total, onPage, onSize }: Props)
       <button className={nav} aria-label="마지막" disabled={page >= last} onClick={() => onPage(last)}>
         ≫
       </button>
-      <select aria-label="페이지 크기" className="input absolute right-0 w-24" value={size} onChange={(e) => onSize(Number(e.target.value))}>
-        {PAGE_SIZES.map((s) => (
-          <option key={s} value={s}>
-            {s}개씩
-          </option>
-        ))}
-      </select>
+      <div className="absolute right-0 w-24">
+        <select aria-label="페이지 크기" className="input" value={size} onChange={(e) => onSize(Number(e.target.value))}>
+          {PAGE_SIZES.map((s) => (
+            <option key={s} value={s}>
+              {s}개씩
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 }
