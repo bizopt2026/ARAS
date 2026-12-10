@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 타입 검사 · 단위 테스트 · 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: 타입 검사
+        run: npx tsc --noEmit
+      - name: 단위 테스트 (prisma/test.db를 새로 만들어 시드)
+        run: npm test
+      - name: 빌드
+        run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: DB 만들기와 시드 (prisma/dev.db)
+        run: |
+          npx prisma migrate deploy
+          npm run seed
+      - name: Chromium 설치
+        run: npx playwright install --with-deps chromium
+      - name: E2E 테스트 (개발 서버는 Playwright가 띄운다)
+        run: npx playwright test
+      - name: 실패 결과 올리기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
