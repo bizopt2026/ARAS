@@ -1,0 +1,254 @@
+// ARAS TEST 데이터 모델. 업무 날짜는 'YYYY-MM-DD', 일시는 'YYYY-MM-DD HH:mm' 문자열로 저장한다.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Org {
+  id    Int    @id @default(autoincrement())
+  name  String @unique // 본부
+  users User[]
+  projects Project[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String // ADMIN | PM | PARTNER | SAFETY | STAFF
+  team      String // 소속(팀명 또는 파트너사명)
+  orgId     Int?
+  org       Org?     @relation(fields: [orgId], references: [id])
+  partnerId Int?
+  partner   Partner? @relation(fields: [partnerId], references: [id])
+  pmProjects Project[] @relation("pm")
+}
+
+model Partner {
+  id    Int    @id @default(autoincrement())
+  name  String
+  bizNo String // 사업자등록번호
+  users User[]
+}
+
+model Project {
+  id              Int     @id @default(autoincrement())
+  code            String  @unique
+  name            String
+  status          String // 진행상태
+  bm              String
+  area            String // 사업영역
+  orgId           Int // 본부
+  org             Org     @relation(fields: [orgId], references: [id])
+  dept            String // 수행부서
+  pmId            Int
+  pm              User    @relation("pm", fields: [pmId], references: [id])
+  salesDept       String
+  salesRep        String
+  startDate       String // 착공일
+  endDate         String // 준공일
+  amount          Int // 수주(예상)금액
+  pimsRate        Int // PiMS 실적율(%)
+  isQualityTarget String  @default("N")
+  isRiskTarget    String  @default("Y")
+  highRisk        String? // Y | N | null(미선정)
+  highRiskWork    String  @default("")
+  workers         Int     @default(0)
+  createdAt       String
+  createdBy       String
+  updatedAt       String
+  updatedBy       String
+  sites           Site[]
+}
+
+model Site {
+  id            Int    @id @default(autoincrement())
+  projectId     Int
+  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  address       String
+  lat           Float
+  lng           Float
+  contractStart String
+  contractEnd   String
+  status        String // 공사전 | 공사중 | 공사후
+  createdAt     String
+}
+
+model WorkTask {
+  id            Int    @id @default(autoincrement())
+  projectId     Int
+  siteId        Int
+  taskName      String // 업무(국소명)
+  commonWork    String
+  agent         String // 현장대리인
+  workers       Int
+  contractStart String
+  contractEnd   String
+  partners      String // 참여파트너사
+  createdAt     String
+  createdBy     String
+}
+
+model ProcessCode {
+  id        Int    @id @default(autoincrement())
+  projectId Int
+  major     String // 공정대분류
+  minor     String // 공정중분류
+  sort      Int    @default(0)
+}
+
+model OcrData {
+  id        Int    @id @default(autoincrement())
+  projectId Int
+  siteId    Int
+  taskName  String
+  category  String
+  data      String
+  createdAt String
+  createdBy String
+}
+
+model RiskAssessment {
+  id             Int     @id @default(autoincrement())
+  type           String // FIRST | MOMENT | REGULAR
+  projectId      Int
+  partnerId      Int?
+  round          Int     @default(1) // 차수
+  writeStatus    String // 작성구분
+  approvalStatus String? // 검토상태
+  createdBy      String
+  createdAt      String
+}
+
+model RiskMeeting {
+  id          Int    @id @default(autoincrement())
+  projectId   Int
+  round       Int
+  writer      String
+  writtenAt   String
+  writeStatus String
+}
+
+model DailySafetyReport {
+  id             Int     @id @default(autoincrement())
+  projectId      Int
+  siteId         Int
+  partnerId      Int
+  writer         String
+  workDate       String
+  hasWork        String // 작업있음 | 작업없음
+  written        String  @default("N") // 작성 Y/N
+  writeStatus    String // 작성완료상태
+  approvalStatus String? // PM승인여부
+}
+
+model SafetyEducation {
+  id             Int     @id @default(autoincrement())
+  projectId      Int
+  siteId         Int
+  partnerId      Int
+  eduType        String
+  specialWork    String  @default("")
+  eduDate        String
+  startTime      String  @default("09:00")
+  endTime        String  @default("10:00")
+  educator       String  @default("")
+  targetCount    Int     @default(0)
+  attendCount    Int     @default(0)
+  mainContent    String  @default("")
+  extraContent   String  @default("")
+  etc            String  @default("")
+  writeStatus    String
+  approvalStatus String?
+  createdAt      String
+}
+
+model WorkPermit {
+  id             Int     @id @default(autoincrement())
+  projectId      Int
+  partnerId      Int
+  workType       String
+  workDate       String
+  place          String
+  writeStatus    String
+  approvalStatus String?
+}
+
+model BoardPost {
+  id         Int     @id @default(autoincrement())
+  boardCode  String
+  projectId  Int?
+  title      String
+  content    String
+  authorName String
+  teamName   String
+  createdAt  String
+  answer     String?
+  answeredAt String?
+  answeredBy String?
+}
+
+model WorkSupportCheck {
+  id            Int    @id @default(autoincrement())
+  projectId     Int
+  inspector1    String
+  inspector2    String
+  confirmer     String
+  checkDate     String
+  confirmDate   String @default("")
+  status        String
+  confirmStatus String
+}
+
+model SafetyVoice {
+  id           Int    @id @default(autoincrement())
+  projectId    Int?
+  siteId       Int?
+  location     String // 프로젝트 or 사업장 주소
+  title        String
+  content      String
+  stopWork     String // Y | N
+  reportedAt   String
+  reporter     String
+  state        String // 신고 | 접수
+  pmName       String @default("")
+  actionStatus String @default("") // 조치중 | 조치완료 | 확인
+}
+
+model QualitySubject {
+  id           Int    @id @default(autoincrement())
+  projectId    Int
+  partnerId    Int
+  contractNo   String
+  contractName String
+}
+
+model QualityEvaluation {
+  id                   Int    @id @default(autoincrement())
+  projectId            Int
+  partnerId            Int
+  field                String
+  inspector            String
+  inspectedAt          String
+  inspectee            String
+  inspecteeConfirmedAt String @default("")
+  confirmer            String
+  confirmerConfirmedAt String @default("")
+  status               String
+}
+
+model Attachment {
+  id         Int    @id @default(autoincrement())
+  ownerType  String // 리소스 이름 (boardPost, safetyEducation, safetyVoice ...)
+  ownerId    Int
+  field      String @default("file") // 폼 필드(교육사진, 참석자명단 등)
+  fileName   String
+  storedName String
+  mime       String
+  size       Int
+  createdAt  String
+}
