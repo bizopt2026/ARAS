@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { canEdit, canTransition, type ApprovalStatus } from "@/lib/workflow";
+import { lockReason, scopeWhere } from "@/server/guards";
 import { delegate, sanitize } from "@/server/resources";
 import { err, resolve } from "@/server/api";
 
@@ -23,12 +23,11 @@ export async function PATCH(req: NextRequest, { params }: P) {
   if (r.def.resolveId) realId = await r.def.resolveId(realId, r.ctx);
   if (!realId) return err("자료를 찾을 수 없습니다.", 404);
   const model = delegate(r.def.model);
-  const current = await model.findUnique({ where: { id: realId } });
+  const current = await model.findFirst({ where: { id: realId, ...scopeWhere(r.def, r.ctx) } });
   if (!current) return err("자료를 찾을 수 없습니다.", 404);
-  if (r.def.approval && !canEdit({ approvalStatus: current.approvalStatus as ApprovalStatus | null }))
-    return err(`${current.approvalStatus} 상태의 문서는 수정할 수 없습니다.`, 409);
+  const locked = lockReason(r.def.model, current);
+  if (locked) return err(locked, 409);
   const data = sanitize(r.def.model, (await req.json()) as Record<string, unknown>, r.def.readonlyFields);
-  if (r.def.approval && data.writeStatus === "작성완료" && canTransition(current.approvalStatus, "요청", r.ctx.role)) data.approvalStatus = "요청";
   if (resource === "dailySafetyReport" && data.writeStatus) data.written = data.writeStatus === "작성완료" ? "Y" : "N";
   const updated = await model.update({ where: { id: realId }, data });
   return NextResponse.json(updated);

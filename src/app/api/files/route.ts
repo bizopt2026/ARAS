@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { saveFiles } from "@/server/files";
 import { RESOURCES } from "@/server/resources";
+import { ownerCheck } from "@/server/guards";
 
 const MODELS = new Set(Object.values(RESOURCES).map((r) => r.model));
 
@@ -21,6 +22,8 @@ export async function POST(req: NextRequest) {
   const ownerId = Number(form.get("ownerId"));
   const field = String(form.get("field") ?? "file");
   if (!MODELS.has(ownerType) || !Number.isInteger(ownerId)) return NextResponse.json({ error: "첨부 대상이 올바르지 않습니다." }, { status: 400 });
+  const blocked = await ownerCheck(ownerType, ownerId);
+  if (blocked) return NextResponse.json({ error: blocked.error }, { status: blocked.status });
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   const r = await saveFiles(files, ownerType, ownerId, field);
   if ("error" in r) return NextResponse.json({ error: r.error }, { status: 400 });

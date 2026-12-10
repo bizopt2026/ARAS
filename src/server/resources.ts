@@ -20,6 +20,8 @@ export type ResourceDef = {
   resolveId?(id: number, ctx: Ctx): Promise<number | null>;
   /** 쓰기 금지 필드(상태 전이는 전용 API로만) */
   readonlyFields?: string[];
+  /** 화면 범위 조건: 이 조건 밖의 레코드는 수정·삭제·전이 불가 */
+  scope?(ctx: Ctx): Record<string, unknown>;
 };
 
 const now = () => fmtDateTime(new Date());
@@ -135,6 +137,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     },
     onCreate: (d, c) => ({ ...d, type: "FIRST", round: 1, createdAt: today(), createdBy: c.userName }),
     readonlyFields: ["type"],
+    scope: () => ({ type: "FIRST" }),
   },
 
   riskAssessment: {
@@ -147,6 +150,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     },
     onCreate: (d, c) => ({ ...d, type: c.params.type ?? "MOMENT", createdAt: today(), createdBy: c.userName }),
     readonlyFields: ["type"],
+    scope: (c) => ({ type: c.params.type ?? "MOMENT" }),
   },
 
   riskMeeting: {
@@ -176,6 +180,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       });
     },
     onCreate: (d, c) => ({ ...d, writer: c.userName, written: d.writeStatus === "작성완료" ? "Y" : "N" }),
+    readonlyFields: ["writer", "written"],
   },
 
   safetyEducation: {
@@ -211,6 +216,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     },
     onCreate: (d, c) => ({ ...d, boardCode: c.params.boardCode, authorName: c.userName, teamName: c.userTeam, createdAt: now() }),
     readonlyFields: ["boardCode", "answer", "answeredAt", "answeredBy", "authorName", "createdAt"],
+    scope: (c) => ({ boardCode: c.params.boardCode ?? "" }),
   },
 
   workSupportCheck: {
@@ -222,7 +228,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
         return { ...r, ...p, isHighRisk: p.highRisk === "Y", inspectors: `${r.inspector1} ${r.inspector2}` };
       });
     },
-    onCreate: (d) => ({ ...d, confirmStatus: "미확인" }),
+    onCreate: (d) => ({ ...d, confirmStatus: "미확인", confirmDate: "" }),
+    readonlyFields: ["confirmStatus", "confirmDate"],
   },
 
   safetyVoice: {

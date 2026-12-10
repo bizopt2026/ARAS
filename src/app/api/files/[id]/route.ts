@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { UPLOAD_DIR } from "@/server/files";
+import { ownerCheck } from "@/server/guards";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const a = await db.attachment.findUnique({ where: { id: Number((await params).id) } });
@@ -21,6 +22,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  await db.attachment.deleteMany({ where: { id: Number((await params).id) } });
+  const a = await db.attachment.findUnique({ where: { id: Number((await params).id) } });
+  if (!a) return NextResponse.json({ error: "파일이 없습니다." }, { status: 404 });
+  const blocked = await ownerCheck(a.ownerType, a.ownerId);
+  if (blocked) return NextResponse.json({ error: blocked.error }, { status: blocked.status });
+  await db.attachment.delete({ where: { id: a.id } });
   return NextResponse.json({ ok: true });
 }

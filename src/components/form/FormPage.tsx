@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import type { FormField, Row, ScreenConfig } from "@/lib/list/types";
 import { fmtDate, fmtMoney, minutesBetween } from "@/lib/format";
-import { canDelete, canEdit, type ApprovalStatus } from "@/lib/workflow";
+import { canDelete, canEdit, canTransition, type ApprovalStatus } from "@/lib/workflow";
 import { detailTransitions } from "@/lib/transitions";
 import FileUpload, { type Attachment } from "./FileUpload";
 import { useRole } from "../useRole";
@@ -132,6 +132,12 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
         list.forEach((f) => fd.append("files", f));
         const up = await fetch("/api/files", { method: "POST", body: fd });
         if (!up.ok) return setErrors([(await up.json()).error ?? "첨부 파일을 올리지 못했습니다."]);
+      }
+      // 작성완료: 저장·첨부가 끝난 뒤 승인 요청(서버가 필수 항목·첨부를 다시 확인한다)
+      if (writeStatus === "작성완료" && config.approval === "approval" && role && canTransition(approval, "요청", role)) {
+        const target = config.resource === "riskFirst" ? id : saved.id;
+        const tr = await fetch(`/api/${config.resource}/${target}/transition?${q}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: "요청" }) });
+        if (!tr.ok) return setErrors([(await tr.json()).error ?? "승인 요청하지 못했습니다."]);
       }
       router.push(listHref);
     } finally {

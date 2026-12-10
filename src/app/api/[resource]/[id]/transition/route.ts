@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { canTransition, nextQualityStatus, qualityActors, nextVoiceSteps, type ApprovalStatus, type QualityStatus } from "@/lib/workflow";
 import { delegate } from "@/server/resources";
 import { err, resolve } from "@/server/api";
+import { scopeWhere } from "@/server/guards";
+import { missingFor } from "@/server/required";
 import { fmtDateTime } from "@/lib/format";
 import { db } from "@/lib/db";
 
@@ -15,13 +17,17 @@ export async function POST(req: NextRequest, { params }: P) {
   const { to } = (await req.json()) as { to?: string };
   const model = delegate(r.def.model);
   const realId = r.def.resolveId ? await r.def.resolveId(Number(id), r.ctx) : Number(id);
-  const doc = realId ? await model.findUnique({ where: { id: realId } }) : null;
+  const doc = realId ? await model.findFirst({ where: { id: realId, ...scopeWhere(r.def, r.ctx) } }) : null;
   if (!doc) return err("자료를 찾을 수 없습니다.", 404);
   const now = fmtDateTime(new Date());
 
   if (r.def.approval) {
     const from = (doc.approvalStatus ?? null) as ApprovalStatus | null;
     if (!to || !canTransition(from, to as ApprovalStatus, r.ctx.role)) return err(`${from ?? "미요청"} → ${to} 로 바꿀 수 없습니다.`, 409);
+    if (to === "요청") {
+      const missing = await missingFor(r.screen, doc, r.def.model, doc.id);
+      if (missing) return err(missing, 409);
+    }
     const data: Record<string, unknown> = { approvalStatus: to };
     if (to === "요청") data.writeStatus = "작성완료";
     if (resource === "dailySafetyReport" && to === "요청") data.written = "Y";

@@ -7,7 +7,10 @@ export type TransitionButton = { to: string; label: string; tone: "primary" | "d
 /** 상세 화면에 보일 상태 전이 버튼 */
 export function detailTransitions(config: ScreenConfig, row: Row, role: Role): TransitionButton[] {
   if (config.approval === "approval") {
-    return availableTransitions((row.approvalStatus as ApprovalStatus | null) ?? null, role).map((to) => ({
+    // 임시저장 문서는 [작성완료]로 필수값을 확인하며 요청한다. 요청 버튼은 반려 문서의 재요청에만 보인다.
+    return availableTransitions((row.approvalStatus as ApprovalStatus | null) ?? null, role)
+      .filter((to) => to !== "요청" || row.approvalStatus === "반려")
+      .map((to) => ({
       to,
       label: to === "요청" ? (row.approvalStatus === "반려" ? "재요청" : "승인 요청") : to,
       tone: to === "반려" ? "danger" : to === "승인" ? "primary" : "line",
