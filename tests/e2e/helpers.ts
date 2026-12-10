@@ -8,6 +8,8 @@ export async function login(page: Page, label: "관리자" | "PM" | "파트너�
 
 /** 그리드의 특정 헤더 열 값들 */
 export async function columnValues(page: Page, header: string) {
+  await page.waitForLoadState("networkidle");
+  await page.locator('table[aria-busy="false"]').first().waitFor();
   const headers = await page.locator("table thead th").allInnerTexts();
   const idx = headers.findIndex((h) => h.replace(/[⇅↑↓]/g, "").trim() === header);
   if (idx < 0) throw new Error(`no column ${header}: ${headers.join("|")}`);

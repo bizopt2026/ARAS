@@ -95,7 +95,7 @@ export default function DataGrid({ columns, rows, checkable, sort, onSort, selec
 
   return (
     <div className="overflow-x-auto rounded border border-line">
-      <table className="w-full min-w-max border-collapse text-[13px]">
+      <table aria-busy={!!loading} className="w-full min-w-max border-collapse text-[13px]">
         <thead className="bg-label text-gray-700">
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id}>
