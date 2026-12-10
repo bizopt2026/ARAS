@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+prisma/*.db
+prisma/*.db-journal
+uploads/
+test-results/
+playwright-report/
+.superpowers/
+tests/fixtures/*.png
+tests/fixtures/*.pdf
