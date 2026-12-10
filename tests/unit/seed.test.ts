@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
+import { CODES } from "../../src/config/codes";
 
 const db = new PrismaClient();
 afterAll(() => db.$disconnect());
@@ -44,6 +45,13 @@ describe("seed", () => {
     const users = (await db.user.findMany({ select: { name: true } })).map((u) => u.name);
     expect(users.length).toBeGreaterThan(0);
     expect(users.filter((n) => forbidden.includes(n))).toEqual([]);
+  });
+
+  it("실제 회사명(KT)이 코드값·프로젝트명·BM에 없음", async () => {
+    const codeValues = Object.values(CODES).flat().map(String);
+    const projects = await db.project.findMany({ select: { name: true, bm: true } });
+    const texts = [...codeValues, ...projects.flatMap((p) => [p.name, p.bm ?? ""])];
+    expect(texts.filter((t) => /KT/i.test(t))).toEqual([]);
   });
 
   it("재실행해도 같은 결과(결정적 시드)", async () => {
