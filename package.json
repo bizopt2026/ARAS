@@ -8,7 +8,8 @@
     "start": "next start",
     "seed": "tsx prisma/seed.ts",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "templates": "tsx scripts/make-templates.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

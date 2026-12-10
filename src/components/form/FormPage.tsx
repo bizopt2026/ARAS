@@ -58,10 +58,11 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
 
   useEffect(() => {
     if (!id) return;
+    let cancelled = false;
     fetch(`/api/${config.resource}/${id}?${q}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((row: Row | null) => {
-        if (!row) return;
+        if (!row || cancelled) return;
         setRecord(row);
         setAnswer(String(row.answer ?? ""));
         setValues((v) => {
@@ -71,8 +72,11 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
         });
         fetch(`/api/files?ownerType=${ownerModel}&ownerId=${row.realId ?? row.id}`)
           .then((r) => r.json())
-          .then(setExisting);
+          .then((list) => !cancelled && setExisting(list));
       });
+    return () => {
+      cancelled = true;
+    };
   }, [id, config.resource, q, ownerModel]);
 
   const approval = (record?.approvalStatus as ApprovalStatus | null | undefined) ?? null;
