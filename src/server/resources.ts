@@ -219,7 +219,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       const L = await lookups();
       return (await db.workSupportCheck.findMany()).map((r) => {
         const p = L.proj(r.projectId);
-        return { ...r, ...p, isHighRisk: p.highRisk === "Y", highRiskLabel: p.highRisk === "Y" ? "고위험" : "" };
+        return { ...r, ...p, isHighRisk: p.highRisk === "Y", inspectors: `${r.inspector1} ${r.inspector2}` };
       });
     },
     onCreate: (d) => ({ ...d, confirmStatus: "미확인" }),

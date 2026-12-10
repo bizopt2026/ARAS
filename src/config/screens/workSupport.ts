@@ -1,0 +1,48 @@
+import type { ScreenConfig } from "@/lib/list/types";
+import { CODES } from "../codes";
+
+export const workSupportScreen: ScreenConfig = {
+  menuCode: "W07S09",
+  title: "현장지원점검 관리",
+  resource: "workSupportCheck",
+  filters: [
+    { key: "hq", label: "본부", type: "select", options: CODES.HQ },
+    { key: "projectCode", label: "프로젝트코드", type: "text" },
+    { key: "projectName", label: "프로젝트명", type: "text" },
+    { key: "inspector", label: "점검자", type: "text", field: "inspectors" },
+    { key: "confirmer", label: "확인자", type: "text" },
+    { key: "checkDate", label: "점검일자", type: "dateRange" },
+  ],
+  columns: [
+    { key: "_highRisk", header: "고위험", badge: { whenKey: "isHighRisk", text: "고위험", tone: "red" }, width: 80 },
+    { key: "projectCode", header: "프로젝트코드", sortable: true },
+    { key: "projectName", header: "프로젝트명", sortable: true, link: true, align: "left" },
+    { key: "hq", header: "본부", sortable: true },
+    { key: "dept", header: "수행팀", sortable: true },
+    { key: "bm", header: "BM", sortable: true },
+    { key: "area", header: "사업영역", sortable: true },
+    { key: "startDate", header: "착공일", format: "date", sortable: true },
+    { key: "endDate", header: "준공일", format: "date", sortable: true },
+    { key: "amount", header: "수주(예상)금액", format: "money", sortable: true },
+    { key: "pmName", header: "수행PM", sortable: true },
+    { key: "inspector1", header: "점검자1", sortable: true },
+    { key: "inspector2", header: "점검자2", sortable: true },
+    { key: "checkDate", header: "점검일자", format: "date", sortable: true },
+    { key: "confirmDate", header: "확인일자", format: "date", sortable: true },
+    { key: "status", header: "상태", sortable: true },
+    { key: "confirmStatus", header: "확인상태", sortable: true },
+  ],
+  actions: ["add", "excel"],
+  checkable: false,
+  defaultSort: "checkDate,desc",
+  submitMode: "save",
+  formFields: [
+    { key: "projectId", label: "프로젝트명", type: "project", required: true, showInfo: true },
+    { key: "inspector1", label: "점검자1", type: "text", required: true },
+    { key: "inspector2", label: "점검자2", type: "text" },
+    { key: "confirmer", label: "확인자", type: "text", required: true },
+    { key: "checkDate", label: "점검일자", type: "date", required: true },
+    { key: "status", label: "상태", type: "select", options: CODES.SUPPORT_STATUS, required: true, defaultValue: "임시저장" },
+    { key: "file", label: "점검표", type: "file" },
+  ],
+};
