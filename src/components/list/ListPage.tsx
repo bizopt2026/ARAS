@@ -169,7 +169,7 @@ export default function ListPage({ config, role }: { config: ScreenConfig; role?
               </a>
             )}
             {config.actions.includes("excel") && (
-              <a className="btn btn-line" href={excelHref} download>
+              <a className="btn btn-line" href={excelHref}>
                 {label("excel", "엑셀 다운로드")}
               </a>
             )}
