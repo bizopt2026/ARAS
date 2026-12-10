@@ -16,6 +16,6 @@ export function resolve(req: NextRequest, resource: string): Resolved | NextResp
   if (!screen || screen.resource !== resource) return err("화면 정보가 올바르지 않습니다.", 400);
   const role = req.cookies.get(ROLE_COOKIE)?.value;
   if (!isRole(role)) return err("로그인이 필요합니다.", 401);
-  const ctx: Ctx = { role, userName: roleInfo(role).userName, params: { ...(screen.params ?? {}) } };
+  const ctx: Ctx = { role, userName: roleInfo(role).userName, userTeam: roleInfo(role).team, params: { ...(screen.params ?? {}) } };
   return { def, screen, ctx };
 }

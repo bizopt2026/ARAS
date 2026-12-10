@@ -5,7 +5,7 @@ import type { Row } from "@/lib/list/types";
 import type { Role } from "@/lib/auth";
 import { lookups } from "./lookups";
 
-export type Ctx = { role: Role; userName: string; params: Record<string, string> };
+export type Ctx = { role: Role; userName: string; userTeam: string; params: Record<string, string> };
 
 export type ResourceDef = {
   /** Prisma 모델 이름(delegate 키) */
@@ -209,7 +209,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       const rows = await db.boardPost.findMany({ where: { boardCode: ctx.params.boardCode ?? "" } });
       return rows.map((r) => ({ ...r, ...L.proj(r.projectId) }));
     },
-    onCreate: (d, c) => ({ ...d, boardCode: c.params.boardCode, authorName: c.userName, teamName: c.params.teamName ?? "", createdAt: now() }),
+    onCreate: (d, c) => ({ ...d, boardCode: c.params.boardCode, authorName: c.userName, teamName: c.userTeam, createdAt: now() }),
     readonlyFields: ["boardCode", "answer", "answeredAt", "answeredBy", "authorName", "createdAt"],
   },
 

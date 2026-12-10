@@ -47,7 +47,7 @@ export default function DataGrid({ columns, rows, checkable, sort, onSort, selec
       );
     }
     if (rowNumberStart !== undefined) {
-      list.push(helper.display({ id: "_no", header: "No", cell: ({ row }) => rowNumberStart - row.index, size: 60 }) as TColumnDef<Row, unknown>);
+      list.push(helper.display({ id: "_no", header: "No", cell: ({ row }) => rowNumberStart + row.index, size: 60 }) as TColumnDef<Row, unknown>);
     }
     for (const c of columns) {
       list.push(

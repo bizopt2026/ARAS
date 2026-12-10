@@ -45,6 +45,7 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const q = `screen=${config.menuCode}`;
   const ownerModel = config.resource === "riskFirst" ? "riskAssessment" : config.resource;
 
@@ -129,7 +130,6 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
         if (!up.ok) return setErrors([(await up.json()).error ?? "첨부 파일을 올리지 못했습니다."]);
       }
       router.push(listHref);
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -140,7 +140,6 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
     const res = await fetch(`/api/${config.resource}/${id}/transition?${q}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to }) });
     if (!res.ok) return setErrors([(await res.json()).error ?? "처리하지 못했습니다."]);
     router.push(listHref);
-    router.refresh();
   };
 
   const remove = async () => {
@@ -153,8 +152,8 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
   const saveAnswer = async () => {
     const res = await fetch(`/api/boardPost/${id}/answer?${q}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answer }) });
     if (!res.ok) return setErrors([(await res.json()).error ?? "답변을 저장하지 못했습니다."]);
-    router.refresh();
     setRecord((r) => (r ? { ...r, answer } : r));
+    setNotice("답변이 저장되었습니다.");
   };
 
   const renderField = (f: FormField) => {
@@ -339,7 +338,8 @@ export default function FormPage({ config, id, listHref }: { config: ScreenConfi
             {role === "ADMIN" ? (
               <>
                 <textarea aria-label="답변" className="input h-24 py-1.5" value={answer} onChange={(e) => setAnswer(e.target.value)} />
-                <div className="mt-2 text-right">
+                <div className="mt-2 flex items-center justify-end gap-3">
+                  {notice && <span className="text-[13px] text-green-700">{notice}</span>}
                   <button type="button" className="btn btn-primary" onClick={saveAnswer}>
                     답변 저장
                   </button>

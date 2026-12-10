@@ -185,7 +185,7 @@ export default function ListPage({ config, role }: { config: ScreenConfig; role?
           onSelection={setSelection}
           onOpen={config.readOnly ? undefined : (r) => router.push(`${pathname}/${r.id}`)}
           rowTone={config.rowTone}
-          rowNumberStart={config.rowNumber ? data.total - (query.page - 1) * query.size : undefined}
+          rowNumberStart={config.rowNumber ? (query.page - 1) * query.size + 1 : undefined}
           loading={loading}
         />
         <Pagination page={query.page} size={query.size} total={data.total} onPage={(page) => apply({ ...query, page })} onSize={(size) => apply({ ...query, size, page: 1 })} />

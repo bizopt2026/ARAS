@@ -6,14 +6,14 @@ import type { FilterValues } from "@/lib/list/query";
 type Props = {
   filters: FilterField[];
   values: FilterValues;
-  onChange: (v: FilterValues) => void;
+  onChange: (update: (prev: FilterValues) => FilterValues) => void;
   onSearch: () => void;
   onReset: () => void;
   error?: string | null;
 };
 
 export default function FilterPanel({ filters, values, onChange, onSearch, onReset, error }: Props) {
-  const set = (k: string, v: string) => onChange({ ...values, [k]: v });
+  const set = (k: string, v: string) => onChange((prev) => ({ ...prev, [k]: v }));
   if (filters.length === 0) return null;
   return (
     <form

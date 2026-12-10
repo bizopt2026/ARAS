@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { login, columnValues } from "./helpers";
+import { listReady, login, columnValues } from "./helpers";
 
 const FIX = path.join(__dirname, "..", "fixtures");
 mkdirSync(FIX, { recursive: true });
@@ -58,6 +58,7 @@ test("안전보건교육일지 등록: 교육시간 분 계산, 특별안전교�
 test("승인 워크플로: PM 승인 후 재요청·삭제 불가 (화면·API)", async ({ page }) => {
   await login(page, "PM");
   await page.goto("/safety/W07S18");
+  await listReady(page);
   await page.getByLabel("작업일자 시작").fill("");
   await page.getByLabel("작업일자 종료").fill("");
   await page.getByLabel("승인상태").selectOption("요청");

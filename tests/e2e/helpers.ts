@@ -15,3 +15,8 @@ export async function columnValues(page: Page, header: string) {
   if (idx < 0) throw new Error(`no column ${header}: ${headers.join("|")}`);
   return page.locator(`table tbody tr td:nth-child(${idx + 1})`).allInnerTexts();
 }
+
+/** 목록 화면이 하이드레이션되고 첫 조회가 끝날 때까지 기다린다. */
+export async function listReady(page: Page) {
+  await page.locator('table[aria-busy="false"]').first().waitFor();
+}
