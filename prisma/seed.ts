@@ -56,9 +56,9 @@ export async function seed() {
   }
   await db.$executeRawUnsafe("DELETE FROM sqlite_sequence").catch(() => {});
 
-  const orgs = [];
+  const orgs: Awaited<ReturnType<typeof db.org.create>>[] = [];
   for (const name of CODES.HQ) orgs.push(await db.org.create({ data: { name } }));
-  const partners = [];
+  const partners: Awaited<ReturnType<typeof db.partner.create>>[] = [];
   for (const [i, name] of PARTNERS.entries())
     partners.push(await db.partner.create({ data: { name, bizNo: `000-${pad(10 + i)}-${String(10000 + i * 137).slice(0, 5)}` } }));
 
@@ -81,7 +81,7 @@ export async function seed() {
   }
 
   // 프로젝트 36건
-  const projects = [];
+  const projects: Awaited<ReturnType<typeof db.project.create>>[] = [];
   for (let i = 0; i < 36; i++) {
     const bm = CODES.BM[i % CODES.BM.length];
     const org = orgs[i % 3];
@@ -120,7 +120,7 @@ export async function seed() {
   }
 
   // 사업장: 처음 4개 프로젝트(수주 전)는 미배치, 나머지 2~3개
-  const sites = [];
+  const sites: Awaited<ReturnType<typeof db.site.create>>[] = [];
   for (const p of projects.slice(4)) {
     const n = p.id % 3 === 0 ? 3 : 2;
     for (let k = 0; k < n; k++) {
