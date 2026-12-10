@@ -4,6 +4,7 @@ import { riskFirstScreen, riskMomentScreen, riskRegularScreen, riskMeetingScreen
 import { dailySafetyScreen, safetyEducationScreen, workPermitScreen } from "./safetyDocs";
 import { BOARD_SCREENS } from "./boards";
 import { workSupportScreen } from "./workSupport";
+import { safetyVoiceScreen } from "./safetyVoice";
 import { siteScreen, workManagerScreen, ocrScreen, processCodeScreen } from "./site";
 
 const ALL: ScreenConfig[] = [projectScreen, siteScreen, workManagerScreen, ocrScreen, processCodeScreen,
@@ -11,6 +12,7 @@ const ALL: ScreenConfig[] = [projectScreen, siteScreen, workManagerScreen, ocrSc
   dailySafetyScreen, safetyEducationScreen, workPermitScreen,
   ...BOARD_SCREENS,
   workSupportScreen,
+  safetyVoiceScreen,
 ];
 
 export const SCREENS: Record<string, ScreenConfig> = Object.fromEntries(ALL.map((s) => [s.menuCode, s]));
